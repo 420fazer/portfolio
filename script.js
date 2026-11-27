@@ -3,9 +3,6 @@ function updateHeaderSurface() {
   const scrolled = window.scrollY >= siteHeader.querySelector('.header-top').offsetHeight;
   siteHeader.classList.toggle('is-scrolled', scrolled);
   siteHeader.classList.add('nav-enhanced');
-  if (document.body.classList.contains('home-page')) {
-    document.body.classList.toggle('has-left-top', window.scrollY > 2);
-  }
 }
 window.addEventListener('scroll', updateHeaderSurface, { passive: true });
 window.addEventListener('resize', updateHeaderSurface);
