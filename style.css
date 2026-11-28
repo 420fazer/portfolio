@@ -307,23 +307,14 @@ header .header-top { border-bottom-color: transparent; }
 
 /* Stagger the first screen in reading order, without shifting its layout. */
 @media (prefers-reduced-motion: no-preference) {
-  header nav, .header-top, .hero-greeting > span, .hero .intro > *, .case-hero > *,
+  header nav, .header-top, .hero .intro > *, .case-hero > *,
   .case-visual:not(.scroll-reveal) {
     animation: page-entry 1200ms ease-in-out var(--entry-delay, 0ms) backwards;
   }
   @media (width < 768px) {
     header nav { animation: none; }
   }
-  html.hero-opening { overflow: hidden; }
-  .hero-opening .is-animated .hero h1 { animation: page-entry 1600ms ease-in-out 2500ms backwards; }
-  .hero-opening .hero-greeting > span {
-    display: block;
-    animation: page-entry 1200ms ease-in-out backwards, greeting-rise 1600ms ease-in-out 2500ms backwards;
-  }
-  @keyframes greeting-rise {
-    from { transform: translateY(var(--greeting-rise)) scale(2); }
-    to { transform: none; }
-  }
+  .is-animated .hero h1 { animation: page-entry 1600ms ease-in-out backwards; }
   .case-kicker { --entry-delay: 100ms; }
   .hero .intro-label, .case-hero h1 { --entry-delay: 200ms; }
   .hero .intro p, .case-lead { --entry-delay: 300ms; }
@@ -353,19 +344,9 @@ header .header-top { border-bottom-color: transparent; }
   }
 }
 
-.hero-greeting { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-stage.is-animated { padding-top: var(--hero-travel); overflow-anchor: none; }
   .is-animated .hero { position: relative; }
   .is-animated .hero h1 { position: relative; }
   .is-animated .hero h1 span { width: max-content; transform-origin: top left; }
-  .is-animated .hero-greeting {
-    display: block;
-    position: absolute;
-    left: 50%;
-    white-space: nowrap;
-    top: 0;
-    font-size: var(--h2-size);
-    letter-spacing: -.04em;
-  }
 }

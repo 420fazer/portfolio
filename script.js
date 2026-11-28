@@ -182,8 +182,7 @@ function animateWheelScroll(time) {
 }
 
 window.addEventListener('wheel', event => {
-  if (document.documentElement.classList.contains('hero-opening') ||
-      event.defaultPrevented || !event.cancelable || reducedMotion.matches ||
+  if (event.defaultPrevented || !event.cancelable || reducedMotion.matches ||
       event.ctrlKey || event.metaKey || event.shiftKey ||
       Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
 
@@ -248,9 +247,8 @@ if (heroStage) {
   const hero = heroStage.querySelector('.hero');
   const title = hero.querySelector('h1');
   const [first, last] = title.children;
-  const greeting = hero.querySelector('.hero-greeting');
   const intro = hero.querySelector('.intro');
-  let travel, scale, firstX, lastX, firstY, lastY, greetingY;
+  let travel, scale, firstX, lastX, firstY, lastY;
 
   function positionHero() {
     if (reducedMotion.matches) return;
@@ -259,8 +257,6 @@ if (heroStage) {
     const zoom = 1 + (scale - 1) * remaining;
     first.style.transform = `translate(${firstX * remaining}px, ${firstY * remaining}px) scale(${zoom})`;
     last.style.transform = `translate(${lastX * remaining}px, ${lastY * remaining}px) scale(${zoom})`;
-    greeting.style.transform = `translate(-50%, ${greetingY * remaining}px)`;
-    greeting.style.opacity = Math.max(0, 2 * remaining - 1);
     intro.style.opacity = Math.max(0, 1 - 1.5 * remaining);
   }
 
@@ -269,46 +265,32 @@ if (heroStage) {
     if (reducedMotion.matches) {
       heroHeaderOffset = 0;
       updateHeaderSurface();
-      for (const element of [first, last, greeting, intro]) element.removeAttribute('style');
+      for (const element of [first, last, intro]) element.removeAttribute('style');
       return;
     }
     const width = hero.clientWidth;
+    const column = (width + parseFloat(getComputedStyle(hero).columnGap)) /
+      Number(getComputedStyle(hero).getPropertyValue('--columns'));
     travel = Math.max(window.innerHeight * .22, window.innerHeight - siteHeader.offsetHeight - hero.offsetHeight);
     heroHeaderOffset = window.matchMedia('(min-width: 768px)').matches ? travel : 0;
     updateHeaderSurface();
     heroStage.style.setProperty('--hero-travel', travel + 'px');
     scale = Math.min(1.6, width * .9 / last.offsetWidth, width * .82 / first.offsetWidth);
-    firstX = (width - first.offsetWidth * scale) / 2;
-    lastX = (width - last.offsetWidth * scale) / 2;
+    firstX = Math.min(width * .12, column, width - first.offsetWidth * scale);
+    const rightAlignedX = Math.max(0, width - column * .5 - last.offsetWidth * scale);
+    lastX = Math.min(rightAlignedX, firstX + first.offsetWidth * scale * .7);
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      const leftEdge = Math.min(firstX, lastX);
+      const rightEdge = Math.max(firstX + first.offsetWidth * scale, lastX + last.offsetWidth * scale);
+      const centerShift = (width - rightEdge - leftEdge) / 2;
+      firstX += centerShift;
+      lastX += centerShift;
+    }
     const line = first.offsetHeight * scale;
-    const top = Math.min(window.innerHeight * .40, window.innerHeight - line * 2.2) - siteHeader.offsetHeight;
+    const top = (window.innerHeight - siteHeader.offsetHeight) / 2 - line * .9;
     firstY = top - travel - title.offsetTop;
     lastY = firstY + line * 1.09 - last.offsetTop;
-    const restingCenter = Math.min(window.innerHeight * .25, top + siteHeader.offsetHeight - greeting.offsetHeight);
-    greetingY = restingCenter - siteHeader.offsetHeight - travel - greeting.offsetHeight / 2;
-    greeting.style.setProperty('--greeting-rise', (window.innerHeight / 2 - restingCenter) + 'px');
     positionHero();
-  }
-
-  const root = document.documentElement;
-  function finishOpening() {
-    root.classList.remove('hero-opening');
-  }
-  if (!reducedMotion.matches && !location.hash && window.scrollY === 0 &&
-      performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
-    root.classList.add('hero-opening');
-    title.addEventListener('animationend', finishOpening, { once: true });
-    // Release even if an external stylesheet or browser setting disables animation.
-    setTimeout(finishOpening, 4200);
-    window.addEventListener('pagehide', finishOpening, { once: true });
-    window.addEventListener('hashchange', finishOpening, { once: true });
-    reducedMotion.addEventListener('change', finishOpening, { once: true });
-    document.addEventListener('click', event => {
-      if (event.target.closest('a[href]')) finishOpening();
-    });
-    window.addEventListener('scroll', () => {
-      if (scrollY > 0) finishOpening();
-    }, { passive: true });
   }
 
   new ResizeObserver(measureHero).observe(hero);
