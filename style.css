@@ -307,17 +307,18 @@ header .header-top { border-bottom-color: transparent; }
 
 /* Stagger the first screen in reading order, without shifting its layout. */
 @media (prefers-reduced-motion: no-preference) {
-  header nav, .header-top, .case-hero > *,
+  header nav, .header-top, .hero h1, .hero .intro > *, .case-hero > *,
+  #work > .section-head:not(.scroll-reveal), #work > .project:not(.scroll-reveal),
   .case-visual:not(.scroll-reveal) {
     animation: page-entry 1200ms ease-in-out var(--entry-delay, 0ms) backwards;
   }
   @media (width < 768px) {
     header nav { animation: none; }
   }
-  .case-kicker { --entry-delay: 100ms; }
-  .case-hero h1 { --entry-delay: 200ms; }
-  .case-lead { --entry-delay: 300ms; }
-  .case-meta, .case-visual { --entry-delay: 400ms; }
+  .hero h1, .case-kicker { --entry-delay: 100ms; }
+  .hero .intro-label, .case-hero h1 { --entry-delay: 200ms; }
+  .hero .intro p, .case-lead { --entry-delay: 300ms; }
+  #work > .section-head, #work > .project, .case-meta, .case-visual { --entry-delay: 400ms; }
   @keyframes page-entry {
     from { opacity: 0; }
     to { opacity: 1; }
