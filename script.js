@@ -1,6 +1,7 @@
 const siteHeader = document.querySelector('header');
+let heroHeaderOffset = 0;
 function updateHeaderSurface() {
-  const scrolled = window.scrollY >= siteHeader.querySelector('.header-top').offsetHeight;
+  const scrolled = window.scrollY >= siteHeader.querySelector('.header-top').offsetHeight + heroHeaderOffset;
   siteHeader.classList.toggle('is-scrolled', scrolled);
   siteHeader.classList.add('nav-enhanced');
 }
@@ -240,3 +241,59 @@ document.documentElement.addEventListener('pointerleave', hideMouseDot);
 window.addEventListener('blur', hideMouseDot);
 window.addEventListener('pagehide', hideMouseDot);
 mouseAvailable.addEventListener('change', hideMouseDot);
+
+const heroStage = document.querySelector('.hero-stage');
+if (heroStage) {
+  const hero = heroStage.querySelector('.hero');
+  const title = hero.querySelector('h1');
+  const [first, last] = title.children;
+  const greeting = hero.querySelector('.hero-greeting');
+  const intro = hero.querySelector('.intro');
+  let travel, scale, firstX, lastX, firstY, lastY, greetingY;
+
+  function positionHero() {
+    if (reducedMotion.matches) return;
+    const progress = Math.max(0, Math.min(1, window.scrollY / travel));
+    const remaining = 1 - progress * progress * (3 - 2 * progress);
+    const zoom = 1 + (scale - 1) * remaining;
+    first.style.transform = `translate(${firstX * remaining}px, ${firstY * remaining}px) scale(${zoom})`;
+    last.style.transform = `translate(${lastX * remaining}px, ${lastY * remaining}px) scale(${zoom})`;
+    greeting.style.transform = `translateY(${greetingY * remaining}px)`;
+    greeting.style.opacity = Math.max(0, 2 * remaining - 1);
+    intro.style.opacity = Math.max(0, 1 - 1.5 * remaining);
+  }
+
+  function measureHero() {
+    heroStage.classList.toggle('is-animated', !reducedMotion.matches);
+    if (reducedMotion.matches) {
+      heroHeaderOffset = 0;
+      updateHeaderSurface();
+      for (const element of [first, last, greeting, intro]) element.removeAttribute('style');
+      return;
+    }
+    const width = hero.clientWidth;
+    const column = (width + parseFloat(getComputedStyle(hero).columnGap)) /
+      Number(getComputedStyle(hero).getPropertyValue('--columns'));
+    travel = Math.max(window.innerHeight * .22, window.innerHeight - siteHeader.offsetHeight - hero.offsetHeight);
+    heroHeaderOffset = window.matchMedia('(min-width: 768px)').matches ? travel : 0;
+    updateHeaderSurface();
+    heroStage.style.setProperty('--hero-travel', travel + 'px');
+    scale = Math.min(1.6, width * .9 / last.offsetWidth, width * .82 / first.offsetWidth);
+    firstX = Math.min(width * .12, column, width - first.offsetWidth * scale);
+    lastX = Math.max(0, width - column * .5 - last.offsetWidth * scale);
+    const line = first.offsetHeight * scale;
+    const top = (window.innerHeight - siteHeader.offsetHeight) / 2 - line * .9;
+    firstY = top - travel - title.offsetTop;
+    lastY = firstY + line * 1.09 - last.offsetTop;
+    greetingY = top - travel - greeting.offsetHeight - parseFloat(getComputedStyle(hero).rowGap);
+    positionHero();
+  }
+
+  new ResizeObserver(measureHero).observe(hero);
+  new ResizeObserver(measureHero).observe(last);
+  window.addEventListener('resize', measureHero);
+  window.addEventListener('pageshow', measureHero);
+  window.addEventListener('scroll', positionHero, { passive: true });
+  reducedMotion.addEventListener('change', measureHero);
+  measureHero();
+}

@@ -343,3 +343,19 @@ header .header-top { border-bottom-color: transparent; }
     transition: transform 65ms ease-out;
   }
 }
+
+.hero-greeting { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stage.is-animated { padding-top: var(--hero-travel); overflow-anchor: none; }
+  .is-animated .hero { position: relative; }
+  .is-animated .hero h1 { position: relative; }
+  .is-animated .hero h1 span { width: max-content; transform-origin: top left; }
+  .is-animated .hero-greeting {
+    display: block;
+    position: absolute;
+    left: calc(100% / 16);
+    top: 0;
+    font-size: var(--h2-size);
+    letter-spacing: -.04em;
+  }
+}
