@@ -280,7 +280,8 @@ if (heroStage) {
     heroStage.style.setProperty('--hero-travel', travel + 'px');
     scale = Math.min(1.6, width * .9 / last.offsetWidth, width * .82 / first.offsetWidth);
     firstX = Math.min(width * .12, column, width - first.offsetWidth * scale);
-    lastX = Math.max(0, width - column * .5 - last.offsetWidth * scale);
+    const rightAlignedX = Math.max(0, width - column * .5 - last.offsetWidth * scale);
+    lastX = Math.min(rightAlignedX, firstX + first.offsetWidth * scale * .7);
     const line = first.offsetHeight * scale;
     const top = (window.innerHeight - siteHeader.offsetHeight) / 2 - line * .9;
     firstY = top - travel - title.offsetTop;
