@@ -314,7 +314,16 @@ header .header-top { border-bottom-color: transparent; }
   @media (width < 768px) {
     header nav { animation: none; }
   }
-  .is-animated .hero h1 { animation: page-entry 1600ms ease-in-out 400ms backwards; }
+  html.hero-opening { overflow: hidden; }
+  .hero-opening .is-animated .hero h1 { animation: page-entry 1600ms ease-in-out 2500ms backwards; }
+  .hero-opening .hero-greeting > span {
+    display: block;
+    animation: page-entry 1200ms ease-in-out backwards, greeting-rise 1600ms ease-in-out 2500ms backwards;
+  }
+  @keyframes greeting-rise {
+    from { transform: translateY(var(--greeting-rise)) scale(2); }
+    to { transform: none; }
+  }
   .case-kicker { --entry-delay: 100ms; }
   .hero .intro-label, .case-hero h1 { --entry-delay: 200ms; }
   .hero .intro p, .case-lead { --entry-delay: 300ms; }
@@ -353,7 +362,8 @@ header .header-top { border-bottom-color: transparent; }
   .is-animated .hero-greeting {
     display: block;
     position: absolute;
-    left: calc(100% / 16);
+    left: 50%;
+    white-space: nowrap;
     top: 0;
     font-size: var(--h2-size);
     letter-spacing: -.04em;
