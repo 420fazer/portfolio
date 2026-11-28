@@ -217,3 +217,26 @@ window.addEventListener('keydown', event => {
 window.addEventListener('resize', stopSmoothScroll);
 window.addEventListener('pagehide', stopSmoothScroll);
 reducedMotion.addEventListener('change', stopSmoothScroll);
+// Only replace the pointer after receiving an actual mouse position.
+const mouseDot = document.createElement('span');
+mouseDot.className = 'mouse-dot';
+mouseDot.setAttribute('aria-hidden', 'true');
+document.body.append(mouseDot);
+const mouseAvailable = matchMedia('(any-hover: hover) and (any-pointer: fine) and (forced-colors: none)');
+function hideMouseDot() {
+  document.documentElement.classList.remove('mouse-active');
+}
+function positionMouseDot(event) {
+  if (event.pointerType !== 'mouse' || !mouseAvailable.matches) {
+    hideMouseDot();
+    return;
+  }
+  mouseDot.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
+  document.documentElement.classList.add('mouse-active');
+}
+window.addEventListener('pointermove', positionMouseDot, { passive: true });
+window.addEventListener('pointerdown', positionMouseDot, { passive: true });
+document.documentElement.addEventListener('pointerleave', hideMouseDot);
+window.addEventListener('blur', hideMouseDot);
+window.addEventListener('pagehide', hideMouseDot);
+mouseAvailable.addEventListener('change', hideMouseDot);
