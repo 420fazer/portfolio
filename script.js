@@ -131,7 +131,7 @@ function configureScrollReveal() {
   if (reducedMotion.matches || !('IntersectionObserver' in window)) return;
 
   revealTargets.forEach(element => {
-    if (element.getBoundingClientRect().top >= window.innerHeight) {
+    if (element.closest('#work') || element.getBoundingClientRect().top >= window.innerHeight) {
       element.classList.add('scroll-reveal');
     }
   });
@@ -145,7 +145,7 @@ function configureScrollReveal() {
         entry.target.classList.add('scroll-reveal');
       }
     });
-  });
+  }, { rootMargin: '0px 0px -32px 0px' });
   revealTargets.forEach(element => revealObserver.observe(element));
 }
 configureScrollReveal();
