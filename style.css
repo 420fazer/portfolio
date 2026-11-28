@@ -324,27 +324,6 @@ header .header-top { border-bottom-color: transparent; }
   }
 }
 
-/* Ambient light stays behind the content as the page scrolls. */
-html { background: var(--bg); }
-body { isolation: isolate; }
-body::before {
-  content: "";
-  position: fixed;
-  inset: -12%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 25% 28%, color-mix(in srgb, var(--muted) 18%, transparent), transparent 52%),
-    radial-gradient(ellipse at 80% 70%, color-mix(in srgb, var(--line) 65%, transparent), transparent 45%);
-}
-@media (prefers-reduced-motion: no-preference) {
-  body::before { animation: ambient-drift 19s ease-in-out infinite alternate; }
-  @keyframes ambient-drift {
-    from { transform: translate(-4%, 3%) rotate(-3deg); }
-    to { transform: translate(5%, -4%) rotate(4deg); }
-  }
-}
-
 .mouse-dot { display: none; }
 @media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
   html.mouse-active, .mouse-active * { cursor: none; }
