@@ -282,6 +282,13 @@ if (heroStage) {
     firstX = Math.min(width * .12, column, width - first.offsetWidth * scale);
     const rightAlignedX = Math.max(0, width - column * .5 - last.offsetWidth * scale);
     lastX = Math.min(rightAlignedX, firstX + first.offsetWidth * scale * .7);
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      const leftEdge = Math.min(firstX, lastX);
+      const rightEdge = Math.max(firstX + first.offsetWidth * scale, lastX + last.offsetWidth * scale);
+      const centerShift = (width - rightEdge - leftEdge) / 2;
+      firstX += centerShift;
+      lastX += centerShift;
+    }
     const line = first.offsetHeight * scale;
     const top = (window.innerHeight - siteHeader.offsetHeight) / 2 - line * .9;
     firstY = top - travel - title.offsetTop;
