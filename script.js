@@ -170,14 +170,16 @@ function animateWheelScroll(time) {
   previousScrollTime = time;
   const maximum = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   scrollTarget = Math.max(0, Math.min(scrollTarget, maximum));
-  const distance = scrollTarget - window.scrollY;
-  if (Math.abs(distance) < 0.5) {
+  const currentY = window.scrollY;
+  const distance = scrollTarget - currentY;
+  const easing = 1 - Math.exp(-elapsed / 85);
+  const step = Math.sign(distance) * Math.max(1, Math.abs(distance) * easing);
+  if (Math.abs(step) >= Math.abs(distance)) {
     window.scrollTo({ top: scrollTarget, behavior: 'instant' });
     stopSmoothScroll();
     return;
   }
-  const easing = 1 - Math.exp(-elapsed / 85);
-  window.scrollTo({ top: window.scrollY + distance * easing, behavior: 'instant' });
+  window.scrollTo({ top: currentY + step, behavior: 'instant' });
   scrollFrame = requestAnimationFrame(animateWheelScroll);
 }
 
